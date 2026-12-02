@@ -18,6 +18,7 @@ on:
       common: {type: string, default: common}    # devices/<common> config and overlays
       devices: {type: string, required: true}    # JSON list of devices/<group> names
       feeds: {type: string, default: ""}
+      config_fragment: {type: string, default: ""}  # repo-relative .config fragment appended last
       notes: {type: string, required: true}      # the release body's description
       title: {type: string, required: true}      # release title, before the date
 
@@ -51,6 +52,7 @@ env:
   KEEP: "3"
   # feeds.conf lines; prepare-build.sh swaps a luci line in for the default feed.
   FEEDS: ${{ inputs.feeds }}
+  CONFIG_FRAGMENT: ${{ inputs.config_fragment }}
 
 jobs:
   check:
@@ -70,22 +72,6 @@ jobs:
       - uses: actions/checkout@v7
       - id: check
         run: bash scripts/check-updates.sh
-
-  stats:
-    name: Download stats
-    needs: check
-    runs-on: ubuntu-26.04
-    timeout-minutes: 5
-    permissions:
-      contents: write
-    env:
-      GH_TOKEN: ${{ github.token }}
-      REPO: ${{ github.repository }}
-    steps:
-      - uses: actions/checkout@v7
-      # Refreshes the README badge every run; the prune job also folds in
-      # deleted releases before removing them.
-      - run: bash scripts/download-stats.sh
 
   release:
     name: Create draft release
