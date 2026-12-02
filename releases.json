@@ -1,0 +1,40 @@
+{
+ "latest": "ppe-nss-20261202T185249Z-46944802602",
+ "releases": [
+  {
+   "tag": "ppe-nss-20261202T185249Z-46944802602",
+   "time": 1796255496,
+   "groups": [
+    "linksys_mx4300"
+   ]
+  },
+  {
+   "tag": "ppe-nss-20261022T025734Z-39714189318",
+   "time": 1792644610,
+   "groups": [
+    "linksys_mx4300"
+   ]
+  }
+ ],
+ "flavours": {
+  "ppe-nss": {
+   "latest": "ppe-nss-20261202T185249Z-46944802602",
+   "releases": [
+    {
+     "tag": "ppe-nss-20261202T185249Z-46944802602",
+     "time": 1796255496,
+     "groups": [
+      "linksys_mx4300"
+     ]
+    },
+    {
+     "tag": "ppe-nss-20261022T025734Z-39714189318",
+     "time": 1792644610,
+     "groups": [
+      "linksys_mx4300"
+     ]
+    }
+   ]
+  }
+ }
+}
