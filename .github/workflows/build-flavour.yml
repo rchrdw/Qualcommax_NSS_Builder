@@ -169,6 +169,18 @@ jobs:
         with:
           path: builder
 
+      # The nss feed line names a branch, which feeds would clone at its tip; build the
+      # commit check resolved instead, the one the release notes record.
+      - name: Pin the nss feed to the resolved commit
+        if: inputs.nss_repo != ''
+        env:
+          NSS_SHA: ${{ needs.check.outputs.nss_sha }}
+        run: |
+          set -euo pipefail
+          feeds="$(sed -E "s#^(src-git[[:space:]]+nss[[:space:]]+[^;^[:space:]]+)([;^][^[:space:]]*)?#\\1^${NSS_SHA}#" <<<"$FEEDS")"
+          grep -E '^src-git[[:space:]]+nss[[:space:]]' <<<"$feeds"
+          { echo "FEEDS<<EOF_FEEDS"; printf '%s\n' "$feeds"; echo "EOF_FEEDS"; } >>"$GITHUB_ENV"
+
       - name: Prepare build environment
         env:
           OPENWRT_DIR: ${{ github.workspace }}/openwrt

@@ -12,7 +12,7 @@
 #
 # Input env:
 #   UPSTREAM_REPO   OpenWrt source repo (owner/name)
-#   UPSTREAM_REF    branch, tag, or SHA to build
+#   UPSTREAM_REF    branch, tag, or SHA (short or full) to build
 #   NSS_REPO        NSS packages repo (owner/name); empty if the build tracks no NSS feed
 #   NSS_REF         NSS ref (only used when NSS_REPO is set)
 #   RELEASE_PREFIX  release tag prefix (tags are <prefix>-<ts>-<run id>)
@@ -43,9 +43,16 @@ command -v git >/dev/null || log::die "git is required"
 # Resolve a ref to a commit SHA via the remote.
 resolve_sha() {
   local repo="$1" ref="$2" sha
-  # ls-remote only matches ref names; a full SHA is already resolved.
+  # ls-remote only matches ref names; a full SHA is already resolved, and a
+  # short one is expanded by the API.
   if [[ "$ref" =~ ^[0-9a-f]{40}$ ]]; then
     printf '%s\n' "$ref"
+    return
+  fi
+  if [[ "$ref" =~ ^[0-9a-f]{7,39}$ ]]; then
+    sha="$(gh api "repos/$repo/commits/$ref" --jq .sha 2>/dev/null)" ||
+      log::die "could not resolve $repo@$ref"
+    printf '%s\n' "$sha"
     return
   fi
   sha="$(git ls-remote "https://github.com/$repo" "$ref" | awk 'NR==1{print $1}')"

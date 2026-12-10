@@ -4,8 +4,24 @@ name: Build
 # (build-flavour.yml does the work). Upstream also builds the ppe-wifi-offload flavour and
 # every device group; this personal fork builds ppe-nss for the Linksys MX4300 only.
 # Personal fork: manual runs only (Actions -> Build -> Run workflow).
+#
+# Which source to build, first match wins:
+#   1. the run's inputs (a branch, tag or commit SHA, short or full);
+#   2. the repo variables UPSTREAM_REF and NSS_REF, which set the default without
+#      a commit: `gh variable set UPSTREAM_REF -b <sha>`, `gh variable delete UPSTREAM_REF`;
+#   3. the ppe-nss branches.
+run-name: Build ${{ inputs.upstream_ref || vars.UPSTREAM_REF || 'ppe-nss' }}
 on:
   workflow_dispatch:
+    inputs:
+      upstream_ref:
+        description: openwrt-ppe-nss branch, tag or commit (empty = repo variable UPSTREAM_REF, else ppe-nss)
+        type: string
+        default: ""
+      nss_ref:
+        description: nss-packages branch, tag or commit (empty = repo variable NSS_REF, else ppe-nss)
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -16,9 +32,9 @@ jobs:
     secrets: inherit
     with:
       upstream_repo: JuliusBairaktaris/openwrt-ppe-nss
-      upstream_ref: ppe-nss
+      upstream_ref: ${{ inputs.upstream_ref || vars.UPSTREAM_REF || 'ppe-nss' }}
       nss_repo: JuliusBairaktaris/nss-packages
-      nss_ref: ppe-nss
+      nss_ref: ${{ inputs.nss_ref || vars.NSS_REF || 'ppe-nss' }}
       variant: ppe-nss
       release_prefix: ppe-nss
       title: OpenWrt ppe-nss
